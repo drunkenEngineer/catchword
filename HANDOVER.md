@@ -4,7 +4,7 @@ Persistent handover for whoever, person or LLM, continues Catchword. Read it com
 
 Related files: `HANDOFF.md` holds the original task queue (items 1 to 23) with a dated note per item; `CLAUDE.md` holds the working rules; `docs/specification.md` is the full plan (26 sections). If this file and the code disagree, the code wins: correct this file.
 
-Last updated: 2026-11-26.
+Last updated: 2026-11-29.
 
 ---
 
@@ -607,8 +607,8 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
   - The Indexer's locks (`indexing.rs`): the order is control, then snapshot. In `commands.rs`, take one `AppState` lock per statement: a guard lives to the end of its statement, so two in one expression would deadlock (caught in review, never shipped).
   - The index file cannot be deleted while a connection is open. `delete_all_data` and `rebuild_index` first swap the reader for an in-memory store.
 - On the owner's PC:
-  - the installed app (`%LOCALAPPDATA%\Catchword`) and `target\try-app\` share one data folder. `target\try-app\` is an unpacked app laid out as the packages install it, refreshed by hand (copy `Catchword.exe`, `catchword-worker.exe` from `target\release\` after `sh scripts/package-nsis.sh`, and `onnxruntime.dll` from `vendor\onnxruntime\`); it holds the same build as the installed app (26 November 2026);
-  - the installed app is the GitHub build of 26 November 2026 (`dcc60f3`: the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater), installed over the 25 November one with `/S`, which kept the data. Until a first release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
+  - the installed app (`%LOCALAPPDATA%\Catchword`) and `target\try-app\` share one data folder. `target\try-app\` is an unpacked app laid out as the packages install it, refreshed by hand (copy `Catchword.exe`, `catchword-worker.exe` from `target\release\` after `sh scripts/package-nsis.sh`, and `onnxruntime.dll` from `vendor\onnxruntime\`); it holds the same build as the installed app (29 November 2026);
+  - the installed app is the GitHub build of 29 November 2026 (`835aa47`: mapped reads and keyword matches sorted by rank (ADR-26), the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater), installed over the 26 November one with `/S`, which kept the data. Until a first release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
   - indexing is no longer paused: on 25 November 2026 the app indexed at start (one folder, about 125 files).
 - **Dependabot pull requests** (every Monday): check out each branch, run the local checks, and fix what breaks on that branch, with a test for any changed behaviour. Merge (squash) only when CI is green on all three systems, then run the checks on `main`, since pull requests that each pass alone can still clash. The first round (9 October 2026) needed: sha2 0.11 no longer hashes from a reader, so `hash_file` in `crates/engine/src/lib.rs` reads 64 KB pieces and the model check in `crates/embed` uses it; chardetng 1.0 asks whether ISO-2022-JP may be guessed and names the UTF-8 choice that was a boolean, so `encoding.rs` passes `Iso2022JpDetection::Allow` and `Utf8Detection::Deny` to keep the same detection; rusqlite 0.40 changed one C pointer type in the extension hook in `crates/store/src/lib.rs`. The deletion measurement looked twice as slow afterwards, but `main` measured the same back to back: machine load, not SQLite. If every pull request fails the same check, look at `main`'s weekly run first: an advisory published against a library already in use fails `main` too, and blocks every pull request until it is fixed on `main` (this happened from 19 October to 25 November 2026, section 8). Then have Dependabot rebase its pull requests (a `@dependabot rebase` comment).
 - `HANDOFF.md` is the older queue document. Keep its history, but put new status here.
@@ -722,6 +722,13 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
 - Problems encountered: the speed tool at first showed no gain, because a connection that writes everything itself keeps the small map it began with; SQLite remakes the map only when another connection has written. A comparison of the two sorts first compared a file with itself, because a PowerShell replacement silently missed Windows line endings (section 9).
 - Current state: committed and pushed; all local checks pass. The installed app is still `dcc60f3`, without these changes.
 - Next step: the owner's review of ADR-26, and the decisions left in section 10 (embedding and meaning-ready time on a slower laptop).
+- Also: on the owner's request, about 33 GB freed on drive C: (21 to 54 GB free): `target\debug` (rebuilt by the next debug build or test run), npm's cache, the measurement files and the tests' leftover folders in `%TEMP%`.
+
+**2026-11-29**
+- Task: the owner asked to continue with the next step; every High item in section 10 needs the owner or a reference laptop, so the next step was the rebuild and install offered on 26 November.
+- Then: the app rebuilt (`sh scripts/package-nsis.sh`) and installed for the owner (`835aa47`) with `/S`, and `target\try-app` refreshed. One run of `scripts/measure-app.ps1`: window 0.63 s, model 1.19 s, 321 MB private, 542 MB working set; the index was up to date (125 files unchanged).
+- Current state: committed and pushed; all local checks pass.
+- Next step: the owner's choices in section 10 (ADR-26's review, the embedding target, the hand checks, a first real release to try the updater).
 
 ---
 
