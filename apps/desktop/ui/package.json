@@ -1,7 +1,7 @@
 {
   "name": "catchword-ui",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "Catchword's interface: screens, components and the engine client. Shows document text as plain text only.",
   "type": "module",

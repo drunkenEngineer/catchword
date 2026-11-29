@@ -1,12 +1,16 @@
 # Catchword
 
-> **Pre-alpha.** This is the very first slice. It is not ready for real use.
+> **Early test version.** 0.1.0 is the first release, for testing: few people have tried it yet, so expect rough edges. It never changes, moves or deletes your files.
 
 Catchword finds passages in your own documents, by meaning as well as by exact words, and shows you the file and the place. **Your files never leave this computer.** There is no account and no telemetry.
 
+## Install
+
+On Windows 11, download `Catchword_<version>_x64-setup.exe` from the [releases page](https://github.com/drunkenEngineer/catchword/releases) and run it. It installs for you alone, without administrator rights. The installer is not signed with a certificate yet, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**. The [user guide](docs/user/guide.md) explains the rest. The Microsoft Store version comes later.
+
 ## What works today
 
-A first desktop app for Windows, and a command-line tool. Both index text, Markdown and PDF files and search them by their words and by their meaning. The desktop app: a two-step first launch, add a folder, watch it being indexed, search, preview a passage, open the file or show it in its folder; in Settings, leave out folders and names, see where the index is, and delete all data. To run it, see CONTRIBUTING. The command-line tool:
+A desktop app for Windows, and a command-line tool. Both index text, Markdown and PDF files and search them by their words and by their meaning. The desktop app has a short first launch, Search with a preview and filters, a Library of your folders and of every file that was not read, and Settings. To build it yourself, see CONTRIBUTING. The command-line tool:
 
 ```
 sh scripts/setup.sh
@@ -25,20 +29,19 @@ cargo run -p catchword -- status
 - Every file that was not indexed is listed with the reason: a scan with no text, a password, a size limit, or damage. The index remembers it, so the file is not read again until it changes. A file whose reading failed gets a second try, then waits until you ask for a retry (the Library's Try again button, or `catchword index <folder> --retry`).
 - Identical copies of a file are stored once.
 - The index is checked at every start. A damaged one is rebuilt from your files by itself, and Settings can check it fully or rebuild it on demand. Your folders and settings are kept apart from it, so they survive.
-- Moved, changed and deleted files are picked up on the next `index` run.
+- Moved, changed and deleted files are picked up at the next scan: each time the app starts, with Scan now (F5), or at the next `index` run.
 - Files kept only in the cloud (OneDrive and the like) are listed, never opened, so nothing is downloaded. A folder on an unplugged drive is shown as offline, and its files stay searchable.
 - Text files are read in whatever encoding they were saved in: UTF-8, UTF-16, or older ones such as Windows-1252 or Windows-1256 (Arabic).
 - Hidden and system files are skipped, and links are never followed out of the folder you chose.
 - Some names are left out by default: system files, development folders such as `node_modules`, and files that often hold passwords or keys (`*.kdbx`, `*.pem`, `id_rsa*`, `*passwords*` and others). In the desktop app you can change the list and leave out folders; the command-line tool uses the default list.
 
-Meaning search is slow to build: on a 2023 laptop about 17 passages a second, so a few hours for a large library. Search quality is measured on 2,544 judged queries in English, German, French and Arabic; see `eval/` and `docs/benchmarks/`.
+Meaning search is slow to build: on a 2023 laptop about 20 passages a second, so a few hours for a large library, and perhaps a night on a laptop from about 2020. Search quality is measured on 2,544 judged queries in English, German, French and Arabic; see `eval/` and `docs/benchmarks/`.
 
 ## What comes next
 
-1. The update check.
-2. The Microsoft Store package and the GitHub installer. Both build (`docs/packaging.md`); neither is published yet.
-
-Scanned documents need OCR, which is planned for a later version. Until then they are listed as skipped, not searched.
+1. The Microsoft Store package. It builds (`docs/packaging.md`), but is not published yet.
+2. Word, Excel and other Office files (version 0.2).
+3. Scanned documents, with text recognition (version 0.3). Until then they are listed as skipped, not searched.
 
 ## Privacy
 
@@ -50,7 +53,7 @@ The desktop app keeps small local logs (at most about 3 MB). They never hold doc
 
 ## Help test it
 
-A tester sign-up form will be linked here. We are looking for people with large document folders, on Windows, including scans and non-English files.
+A tester sign-up form will be linked here. We are looking for people with large document folders, on Windows, including scans and non-English files. Meanwhile, report what goes wrong as a [GitHub issue](https://github.com/drunkenEngineer/catchword/issues). Settings can prepare a diagnostics report to attach, which you read before saving.
 
 ## Contributing, security, licence
 

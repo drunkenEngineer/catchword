@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "catchword"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "catchword-engine",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-desktop"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "catchword-embed",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-embed"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "catchword-engine",
  "catchword-test-support",
@@ -502,7 +502,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-engine"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "catchword-test-support",
  "chardetng",
@@ -515,7 +515,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-eval"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "catchword-embed",
@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-service"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "catchword-embed",
@@ -537,7 +537,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-store"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "catchword-engine",
  "rusqlite",
@@ -546,7 +546,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-test-support"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "catchword-embed",
  "catchword-engine",
@@ -554,7 +554,7 @@ dependencies = [
 
 [[package]]
 name = "catchword-worker"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "catchword-engine",
  "catchword-test-support",

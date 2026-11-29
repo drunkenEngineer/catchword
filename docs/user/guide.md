@@ -1,6 +1,6 @@
 # Catchword user guide
 
-*Draft, for version 0.1. It describes the app as it is on 5 October 2026.*
+*Draft, for version 0.1.0. It describes the app as it is on 29 November 2026.*
 
 Catchword finds passages in your own documents. You can describe what you are looking for in your own words, or type an exact word, name or number. It shows you the file and the place in it. Everything happens on your computer: see [What leaves your computer](network.md).
 
@@ -98,7 +98,7 @@ Above the results, you can keep to:
 
 You can search at once. While your folders are read, Search says how far it has got: first your files become searchable by their words, then by their meaning. Until both are done, results may be incomplete.
 
-Searching by meaning is the slow part. On a 2023 laptop, Catchword makes about 17 passages a second searchable by meaning, so a large library takes a few hours. Searching by words works meanwhile.
+Searching by meaning is the slow part. On a 2023 laptop, Catchword makes about 20 passages a second searchable by meaning, so a large library takes a few hours; on a laptop from about 2020, perhaps a night. Searching by words works meanwhile.
 
 ## When nothing is found
 

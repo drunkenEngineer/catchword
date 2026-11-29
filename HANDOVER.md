@@ -12,9 +12,9 @@ Last updated: 2026-11-29.
 
 - **What:** Catchword, a free, open-source (Apache-2.0) Windows desktop app that searches a person's own documents by meaning as well as by exact words, and shows the passage, the file and the page.
 - **Main objective:** a public 0.1 in the Microsoft Store and on GitHub (spec section 20).
-- **Current stage:** Phase 2 (core functionality) of the spec's roadmap. Pre-alpha. Every MUST requirement that needs no owner decision is implemented; see section 2.
+- **Current stage:** Phase 2 (core functionality) of the spec's roadmap, with much of Phase 3 done. Every MUST requirement that needs no owner decision is implemented; see section 2. Version 0.1.0, the first release, for testing, was prepared on 29 November 2026 and waits for the owner to sign and publish it (section 10).
 - **Important constraints:**
-  - Nothing about the user's documents ever leaves the computer: no network code anywhere except, one day, the updater in the desktop shell (`CLAUDE.md` rule 1, spec PRIV-1/2).
+  - Nothing about the user's documents ever leaves the computer: no network code anywhere except the updater, in the desktop shell of the GitHub build only (`CLAUDE.md` rule 1, spec PRIV-1/2, ADR-24).
   - Untrusted file formats are parsed only in a separate worker process with time and memory limits (rule 2; ADR-16). Plain text is the recorded exception (ADR-17).
   - The index is derived data: one transaction per document, everything rebuildable from the files (rule 3; ADR-3).
   - Never modify, move or delete the user's documents (rule 4).
@@ -27,7 +27,7 @@ Last updated: 2026-11-29.
 
 ## 2. Current Status
 
-Overall health: **good**. On 2026-11-25, on Windows 11, after the security updates: every Rust and interface test passes (278 and 74: the suites of 9 October plus nine tests of the faster model load and of copies of the model, ADR-25), and the updater build's lint and tests; format, lint, type check, the privacy check, the pinned-actions check, cargo-deny and the interface packages' licence and security checks are clean. CI is green on Windows, Linux and macOS again (`abc29ea`), after being red from 19 October to 25 November 2026: new advisories, then ONNX Runtime's downloads disappearing (section 8). The retrieval evaluation passes in CI with SQLite 3.54.1 and ONNX Runtime 1.31.1.
+Overall health: **good**. On 2026-11-29, preparing 0.1.0, all 13 local checks and the retrieval evaluation passed again. On 2026-11-25, on Windows 11, after the security updates: every Rust and interface test passes (278 and 74: the suites of 9 October plus nine tests of the faster model load and of copies of the model, ADR-25), and the updater build's lint and tests; format, lint, type check, the privacy check, the pinned-actions check, cargo-deny and the interface packages' licence and security checks are clean. CI is green on Windows, Linux and macOS again (`abc29ea`), after being red from 19 October to 25 November 2026: new advisories, then ONNX Runtime's downloads disappearing (section 8). The retrieval evaluation passes in CI with SQLite 3.54.1 and ONNX Runtime 1.31.1.
 
 | Area | Status |
 | --- | --- |
@@ -52,7 +52,8 @@ Overall health: **good**. On 2026-11-25, on Windows 11, after the security updat
 | Founding decisions ADR-1 to ADR-13 as files in `docs/adr/` (ARC-1) | `[DONE]` |
 | Deleted content cannot be read back from the index file (PRIV-5, ADR-22) | `[DONE]` |
 | Threat model published with its status per threat and the guarded-area checklist (SEC-3) | `[DONE]`: `docs/threat-model.md` |
-| Release checklist, rollback steps and rollback drill (REL-5, written part) | `[DONE]`: `docs/contributing/release-process.md`; the drill itself `[TODO]`, by hand before 0.1 |
+| Release checklist, rollback steps and rollback drill (REL-5) | `[DONE]`: `docs/contributing/release-process.md`. The drill was practised on 29 November 2026 with 0.0.1 and 0.1.0 and silent installs: passed. The installer's pages were not practised; their default removes the index (section 8) |
+| Version 0.1.0, the first release | `[IN PROGRESS]`: version set, changelog, README and guide written, every check and the evaluation passed, both packages built and tested (29 November 2026). The owner signs and publishes it (section 10) |
 | One version number everywhere (spec section 18) | `[DONE]`: `apps/desktop/src-tauri/tests/version.rs` |
 | Developer setup script (INF-3) | `[DONE]`: `scripts/setup.sh`, run in full on this PC; `--check` passes in CI on all three systems (seen on 25 November 2026) |
 | "Add a file format" guide (DOC-3) | `[DONE]`: `docs/contributing/adding-a-file-format.md`; its acceptance test (an outside contributor follows it) needs a contributor |
@@ -283,11 +284,23 @@ The founding decisions are ADR-1 to ADR-13 in `docs/specification.md` section 23
 
 ## 7. Current Work
 
-- Current task: none in progress. The queue in `HANDOFF.md` (items 1 to 27) is done, except item 8's owner steps.
-- Files being modified: none.
+- Current task: version 0.1.0 is prepared and committed; it waits for the owner's signature and publication (section 10, first item). The queue in `HANDOFF.md` (items 1 to 27) is done, except item 8's owner steps.
+- Files being modified: none. The files to publish are in `target/release/bundle/nsis/` on the owner's PC: `Catchword_0.1.0_x64-setup.exe` and `SHA256SUMS.txt`; `scripts/sign-update.sh` adds the `.sig` and `latest.json`.
 - Expected next step: whatever the owner chooses from section 10; the items marked `[DECISION NEEDED]` and `[BLOCKED]` need them. Without input, the best next steps are those under "High" in section 10 that need no decision.
 
 ## 8. Known Issues / Bugs
+
+**The installer run by hand over another version removes the index by default**
+- Status: `[DECISION NEEDED]`, found 29 November 2026 while preparing 0.1.0. It affects nobody yet: no version has been published, and the updater is not affected.
+- Symptoms: run by hand over an installed version, newer or older, Tauri's NSIS installer shows a page with two choices: "Uninstall before installing", already selected, and "Do not uninstall". The first runs the real uninstaller, whose hook (`apps/desktop/src-tauri/nsis/hooks.nsh`) removes the index and the logs, as an uninstall must (PRIV-7). The app then rebuilds the index from the files: minutes for words, hours for meaning in a large library. The settings stay unless the user ticks the box.
+- Cause: Tauri's installer script (`PageReinstall` and `PageLeaveReinstall` in the template inside `@tauri-apps/cli` 2.12.6) checks the first choice by default, and passes `/UPDATE` to the uninstaller only when the installer itself was started with `/UPDATE`.
+- Not affected: the updater (it starts the installer with `/UPDATE`: no page and no uninstall, `tauri-plugin-updater` 2.14.1, `updater.rs`), and silent installs (`/S` skips the page; the rollback drill used them).
+- Found by reading the script, not seen on screen: the drill was run silently. Seeing the page needs clicks through the installer.
+- Options:
+  1. Leave it, and say in the user guide how to update by hand ("Do not uninstall").
+  2. Change the two choices' words in our copy of the language file (`nsis/English.nsh`), for example "Uninstall first (removes the index, which is then rebuilt)" and "Keep everything (recommended)". Small, but the destructive choice stays selected.
+  3. Our own copy of Tauri's installer template (`bundle.windows.nsis.template`), with "Do not uninstall" selected. Fixes the default, but the copy must follow every Tauri update.
+- Recommended: 2 now, with 1's sentence in the guide; 3 only if testers trip over it. Before 0.1.1, which is the first version anyone could install by hand over another.
 
 **Meaning search was ready 1.7 s after start (target 1.5 s): resolved 25 November 2026**
 - Status: `[DONE]` on the owner's laptop; measure again on a reference laptop.
@@ -404,7 +417,13 @@ The founding decisions are ADR-1 to ADR-13 in `docs/specification.md` section 23
 ## 10. TODO / Roadmap
 
 **High**
-- Try the updater end to end with two real releases (0.1.0, then 0.1.1): `scripts/sign-update.sh`, attach the files, promote, and check the offer and the install. A beta channel (REL-3) after that.
+- **Publish 0.1.0 (the owner).** Everything before signing is done (29 November 2026); the installer in `target/release/bundle/nsis/` is the build installed on the owner's PC. The owner's steps, from the project folder in Git Bash:
+  1. `sh scripts/sign-update.sh`: asks for the update key's password, and writes `Catchword_0.1.0_x64-setup.exe.sig` and `latest.json` beside the installer.
+  2. `git tag -a v0.1.0 -m "Catchword 0.1.0"`, then `git push origin v0.1.0`, on the commit that prepared it.
+  3. On GitHub, Releases, Draft a new release from the tag `v0.1.0`: the CHANGELOG's 0.1.0 entry as its text; attach the installer, its `.sig`, `latest.json` and `SHA256SUMS.txt`; tick "Set as a pre-release" (the checklist's beta period).
+  - The changelog is dated 29 November 2026: change the date if it is published later.
+  - Not yet done from the checklist: a clean Windows 11 machine and a Windows 10 check, the firewall check, Narrator and NVDA; the Store submission waits for the registration.
+- Try the updater end to end: once 0.1.0 is out, publish 0.1.1 the same way, promote it (not a pre-release), and on a 0.1.0 install, with "Check for new versions once a day" turned on in Settings (on the owner's PC it has not been answered yet), check the offer and the install. The updater sees only releases that are not pre-releases. A beta channel (REL-3) after that.
 - Screen-reader pass with Narrator and NVDA (A11Y-2): result counts and progress must be read out.
 - Measure on a reference laptop: `scripts/measure-app.ps1`, then the release-build measurement tests (section 12), including `measure_copies` (its "8 logical processors" lines are the reference laptop's split).
 - `[DECISION NEEDED]` The stand-in for the reference laptop still misses two targets (section 8): whether to keep, change or revise the embedding target, and whether meaning-ready time needs work before a real reference laptop is measured. Review ADR-26 (mapped reads instead of quantised vectors, 26 November 2026).
@@ -607,8 +626,8 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
   - The Indexer's locks (`indexing.rs`): the order is control, then snapshot. In `commands.rs`, take one `AppState` lock per statement: a guard lives to the end of its statement, so two in one expression would deadlock (caught in review, never shipped).
   - The index file cannot be deleted while a connection is open. `delete_all_data` and `rebuild_index` first swap the reader for an in-memory store.
 - On the owner's PC:
-  - the installed app (`%LOCALAPPDATA%\Catchword`) and `target\try-app\` share one data folder. `target\try-app\` is an unpacked app laid out as the packages install it, refreshed by hand (copy `Catchword.exe`, `catchword-worker.exe` from `target\release\` after `sh scripts/package-nsis.sh`, and `onnxruntime.dll` from `vendor\onnxruntime\`); it holds the same build as the installed app (29 November 2026);
-  - the installed app is the GitHub build of 29 November 2026 (`835aa47`: mapped reads and keyword matches sorted by rank (ADR-26), the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater), installed over the 26 November one with `/S`, which kept the data. Until a first release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
+  - the installed app (`%LOCALAPPDATA%\Catchword`) and `target\try-app\` share one data folder. `target\try-app\` is an unpacked app laid out as the packages install it, refreshed by hand (copy `Catchword.exe`, `catchword-worker.exe` from `target\release\` after `sh scripts/package-nsis.sh`, and `onnxruntime.dll` from `vendor\onnxruntime\`; copy before `sh scripts/package-msix.sh`, which replaces `target\release\Catchword.exe` with the Store build, without the updater); it holds the same build as the installed app (29 November 2026);
+  - the installed app is version 0.1.0, the GitHub build to be published (29 November 2026: the code of `835aa47`, mapped reads and keyword matches sorted by rank (ADR-26), the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater, and the version number). It was installed by the rollback drill, last over 0.0.1 with `/S`, which kept the data. Until a release that is not a pre-release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
   - indexing is no longer paused: on 25 November 2026 the app indexed at start (one folder, about 125 files).
 - **Dependabot pull requests** (every Monday): check out each branch, run the local checks, and fix what breaks on that branch, with a test for any changed behaviour. Merge (squash) only when CI is green on all three systems, then run the checks on `main`, since pull requests that each pass alone can still clash. The first round (9 October 2026) needed: sha2 0.11 no longer hashes from a reader, so `hash_file` in `crates/engine/src/lib.rs` reads 64 KB pieces and the model check in `crates/embed` uses it; chardetng 1.0 asks whether ISO-2022-JP may be guessed and names the UTF-8 choice that was a boolean, so `encoding.rs` passes `Iso2022JpDetection::Allow` and `Utf8Detection::Deny` to keep the same detection; rusqlite 0.40 changed one C pointer type in the extension hook in `crates/store/src/lib.rs`. The deletion measurement looked twice as slow afterwards, but `main` measured the same back to back: machine load, not SQLite. If every pull request fails the same check, look at `main`'s weekly run first: an advisory published against a library already in use fails `main` too, and blocks every pull request until it is fixed on `main` (this happened from 19 October to 25 November 2026, section 8). Then have Dependabot rebase its pull requests (a `@dependabot rebase` comment).
 - `HANDOFF.md` is the older queue document. Keep its history, but put new status here.
@@ -729,6 +748,17 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
 - Then: the app rebuilt (`sh scripts/package-nsis.sh`) and installed for the owner (`835aa47`) with `/S`, and `target\try-app` refreshed. One run of `scripts/measure-app.ps1`: window 0.63 s, model 1.19 s, 321 MB private, 542 MB working set; the index was up to date (125 files unchanged).
 - Current state: committed and pushed; all local checks pass.
 - Next step: the owner's choices in section 10 (ADR-26's review, the embedding target, the hand checks, a first real release to try the updater).
+- Then: the owner left the choice to me ("do what u see is the best fit"), so version 0.1.0 was prepared, the first release, for testing, following `docs/contributing/release-process.md` up to the signature:
+  - the version set to 0.1.0 in `Cargo.toml`, `tauri.conf.json` and the interface's `package.json` and lock file;
+  - the CHANGELOG's 0.1.0 entry, with its known limits;
+  - the README rewritten for a test release (how to install, what comes next), and the user guide's date and speeds;
+  - all 13 local checks and the evaluation (11 thresholds) passed;
+  - both packages built: the GitHub installer (81.1 MiB) and the Store package (0.1.0.0), whose file test passes; `SHA256SUMS.txt` beside the installer.
+- Then: the rollback drill, on the owner's PC, with silent installs: 0.0.1 → 0.1.0 → 0.0.1 → 0.1.0. Every step kept the settings (same checksum) and the index (125 files unchanged), and the app started (window 0.46 to 0.65 s). The data was backed up first.
+- Found: run by hand, the installer's first choice over another version, already selected, uninstalls first and so removes the index (section 8, decision needed). Read in Tauri's installer script, not seen on screen. The release checklist and `docs/packaging.md` now say to choose "Do not uninstall".
+- Also: the release checklist's checksum line now names the files as they are downloaded; its rollback section says what the updater does when the previous release is marked as the latest again.
+- Current state: committed and pushed; all local checks pass. The installed app is 0.1.0.
+- Next step: the owner signs and publishes 0.1.0 (section 10, first item), and decides on the installer's choice (section 8).
 
 ---
 

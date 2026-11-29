@@ -1,6 +1,6 @@
 # Releasing Catchword
 
-The checklist for one release, as things stand on 6 October 2026. Section 18 of the [specification](../specification.md) describes the full pipeline to come. Steps marked **not built yet** wait for it, and are done by hand or skipped meanwhile.
+The checklist for one release, as things stand on 29 November 2026. Section 18 of the [specification](../specification.md) describes the full pipeline to come. Steps marked **not built yet** wait for it, and are done by hand or skipped meanwhile.
 
 ## Version numbers
 
@@ -47,11 +47,13 @@ To set the app's version:
 - [ ] `sh scripts/sign-update.sh`: signs the installer for the updater with your private key (it asks for the password), and writes `latest.json` beside it. Run it on your own computer only; the key never goes anywhere else.
 - [ ] `sh scripts/package-msix.sh`: the Store package, in `target/package/`.
 - [ ] `cargo test -p catchword --test package -- --ignored`: the packages hold every file the app needs, and the licence notices.
-- [ ] Checksums, from the project folder:
+- [ ] Checksums of the files attached to the GitHub release, beside them, so that each line names a file as it is downloaded:
 
   ```sh
-  sha256sum target/release/bundle/nsis/*-setup.exe target/package/*.msix > SHA256SUMS.txt
+  cd target/release/bundle/nsis && sha256sum Catchword_*_x64-setup.exe > SHA256SUMS.txt
   ```
+
+  The Store package is not attached: it goes to the Store, which checks it itself.
 - **Not built yet:** a bill of materials and a build provenance attestation (REL-4); signing. Microsoft signs the Store package after certification. The GitHub installer stays unsigned until SignPath accepts the project, after 0.1.
 
 ### 3. Test the packages by hand
@@ -59,7 +61,7 @@ To set the app's version:
 On a clean Windows 11 machine, and a quick check on Windows 10. The steps are in [docs/packaging.md](../packaging.md).
 
 - [ ] Install the GitHub installer. Then the first start, add a folder, search, and open a result.
-- [ ] Upgrade from the previous release: the folders, the settings and the index are kept.
+- [ ] Upgrade from the previous release: the folders, the settings and the index are kept. Run the installer by hand and choose **Do not uninstall**: its first choice, already selected, uninstalls first, which removes the index (the app then rebuilds it from the files). The updater never asks this, and keeps everything.
 - [ ] Uninstall: the index and the logs are gone. The settings are kept, unless the box was ticked.
 - [ ] Install the Store package locally. A PDF is read, which proves its worker runs (REL-1).
 - [ ] The firewall check in [What leaves your computer](../user/network.md): with Catchword blocked, everything still works.
@@ -91,13 +93,13 @@ On a clean Windows 11 machine, and a quick check on Windows 10. The steps are in
 
 1. **Stop the spread.**
    - On GitHub, mark the previous good release as the latest again, and say in the bad release's text what is wrong and which version to use.
-   - Once the updater exists, point the stable update manifest back to the last good version instead.
+   - The updater reads the `latest.json` of the release marked as the latest, so this also stops the offer. Apps that have already updated stay on the bad version, since the updater never installs an older one: roll forward for them.
 2. **Roll forward.** Ship a higher version with the fix. For Store installs this is the only remedy, and it waits on certification.
 3. **Data is protected on the way back.**
    - An older app refuses an index made by a newer one, and offers to rebuild it (REL-5).
    - The settings keep their previous copy.
    - The index can always be rebuilt from the files.
-4. **The manual way back:** the last three installers stay downloadable.
+4. **The manual way back:** the last three installers stay downloadable. An older installer runs over a newer version: it warns, and offers to uninstall first. Choosing **Do not uninstall** keeps the settings and the index.
 
 ## The rollback drill (REL-5)
 
@@ -110,7 +112,7 @@ Practise this once before 0.1, then once a year. Write down the date and the res
 
 | Date | Releases | Result |
 | --- | --- | --- |
-| *not yet practised* | | |
+| 29 November 2026 | 0.0.1 (the build of `835aa47`, never published) and 0.1.0 | Passed, on the owner's PC, with silent installs (`/S`). Each step kept the settings (the same checksum) and the index (125 files unchanged, nothing rebuilt), and the app started and scanned. Going back to 0.0.1 was allowed, and needed no rebuild, since the index layout had not changed. Not practised: the installer's pages. By Tauri's installer script, upgrading and going back both offer "Uninstall before installing", already selected, which removes the index; HANDOVER section 8. |
 
 ## Not built yet
 
