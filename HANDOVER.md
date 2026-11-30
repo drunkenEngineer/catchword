@@ -27,7 +27,7 @@ Last updated: 2026-11-29.
 
 ## 2. Current Status
 
-Overall health: **good**. On 2026-11-29, preparing 0.1.0, all 13 local checks and the retrieval evaluation passed again. On 2026-11-25, on Windows 11, after the security updates: every Rust and interface test passes (278 and 74: the suites of 9 October plus nine tests of the faster model load and of copies of the model, ADR-25), and the updater build's lint and tests; format, lint, type check, the privacy check, the pinned-actions check, cargo-deny and the interface packages' licence and security checks are clean. CI is green on Windows, Linux and macOS again (`abc29ea`), after being red from 19 October to 25 November 2026: new advisories, then ONNX Runtime's downloads disappearing (section 8). The retrieval evaluation passes in CI with SQLite 3.54.1 and ONNX Runtime 1.31.1.
+Overall health: **good**. On 2026-11-30, after rewording the installer's choices, all 13 local checks passed again; on 2026-11-29, preparing 0.1.0, so did the retrieval evaluation. On 2026-11-25, on Windows 11, after the security updates: every Rust and interface test passes (278 and 74: the suites of 9 October plus nine tests of the faster model load and of copies of the model, ADR-25), and the updater build's lint and tests; format, lint, type check, the privacy check, the pinned-actions check, cargo-deny and the interface packages' licence and security checks are clean. CI is green on Windows, Linux and macOS again (`abc29ea`), after being red from 19 October to 25 November 2026: new advisories, then ONNX Runtime's downloads disappearing (section 8). The retrieval evaluation passes in CI with SQLite 3.54.1 and ONNX Runtime 1.31.1.
 
 | Area | Status |
 | --- | --- |
@@ -52,8 +52,8 @@ Overall health: **good**. On 2026-11-29, preparing 0.1.0, all 13 local checks an
 | Founding decisions ADR-1 to ADR-13 as files in `docs/adr/` (ARC-1) | `[DONE]` |
 | Deleted content cannot be read back from the index file (PRIV-5, ADR-22) | `[DONE]` |
 | Threat model published with its status per threat and the guarded-area checklist (SEC-3) | `[DONE]`: `docs/threat-model.md` |
-| Release checklist, rollback steps and rollback drill (REL-5) | `[DONE]`: `docs/contributing/release-process.md`. The drill was practised on 29 November 2026 with 0.0.1 and 0.1.0 and silent installs: passed. The installer's pages were not practised; their default removes the index (section 8) |
-| Version 0.1.0, the first release | `[IN PROGRESS]`: version set, changelog, README and guide written, every check and the evaluation passed, both packages built and tested (29 November 2026). The owner signs and publishes it (section 10) |
+| Release checklist, rollback steps and rollback drill (REL-5) | `[DONE]`: `docs/contributing/release-process.md`. The drill was practised on 29 November 2026 with 0.0.1 and 0.1.0 and silent installs: passed. The installer's pages were not practised; their default removes the index, which their text now says (section 8) |
+| Version 0.1.0, the first release | `[IN PROGRESS]`: version set, changelog, README and guide written, every check and the evaluation passed, both packages built and tested (29 November 2026); the GitHub installer rebuilt with the new installer text (30 November 2026). The owner signs and publishes it (section 10) |
 | One version number everywhere (spec section 18) | `[DONE]`: `apps/desktop/src-tauri/tests/version.rs` |
 | Developer setup script (INF-3) | `[DONE]`: `scripts/setup.sh`, run in full on this PC; `--check` passes in CI on all three systems (seen on 25 November 2026) |
 | "Add a file format" guide (DOC-3) | `[DONE]`: `docs/contributing/adding-a-file-format.md`; its acceptance test (an outside contributor follows it) needs a contributor |
@@ -133,7 +133,7 @@ fuse, extract ───► catchword-worker (separate process, PDFium), under a 
 | Item | Version / detail |
 | --- | --- |
 | Rust | 1.99.0, pinned in `rust-toolchain.toml` (with rustfmt, clippy) |
-| Tauri | 2.12.1 (`tauri-build` 2.7.1); plugins: dialog 2.8.1, opener 2.7.0, single-instance 2.5.2, window-state 2.5.0 |
+| Tauri | 2.12.2 (`tauri-build` 2.7.2); plugins: dialog 2.8.4, opener 2.7.3, single-instance 2.5.5, window-state 2.5.0, updater 2.14.1 (GitHub build only); CLI (`@tauri-apps/cli`, packaging) 2.12.6 |
 | SQLite | 3.54.1, bundled through `rusqlite` 0.43.0 (`libsqlite3-sys` 0.40.0); FTS5; `sqlite-vec` 0.1.9 |
 | ONNX Runtime | 1.31.1 (since 25 November 2026; 1.28.3 before), from Microsoft's NuGet package `Microsoft.ML.OnnxRuntime`, loaded at run time by full path through `ort` 2.0.0-rc.13 (`load-dynamic`, C API level 17 or later) |
 | Tokenizer | `tokenizers` 0.23.2 (no download feature, Oniguruma) |
@@ -250,7 +250,7 @@ The founding decisions are ADR-1 to ADR-13 in `docs/specification.md` section 23
 - Decision: every uninstall except an update (`/UPDATE`) deletes `data\`, `logs\` and `EBWebView\`; `config\` (settings) only if the user ticks "Also delete your settings" (`apps/desktop/src-tauri/nsis/hooks.nsh`, label in `nsis/English.nsh`).
 - Reason: the index holds document text (PRIV-7). A manual reinstall runs the old uninstaller without `/UPDATE`, so deleting settings by default would wipe the folder list on every manual upgrade.
 - Alternatives considered: relabelling Tauri's box and inverting it (rejected for that reason).
-- Consequences: when the Tauri CLI is updated, compare `nsis/English.nsh` with Tauri's own `languages/English.nsh`.
+- Consequences: when the Tauri CLI is updated, compare `nsis/English.nsh` with Tauri's own `languages/English.nsh`; `tests/installer_text.rs` fails until the file names the CLI version in `package-lock.json`. Run by hand over another version, the installer's first choice, already selected, uninstalls first and so deletes the index: since 30 November 2026 both choices say what they do (section 8).
 
 **Decision: Packaging settings live apart**
 - Decision: bundle resources (worker, DLLs, model, notices) are in `tauri.nsis.conf.json`, used only by `scripts/package-nsis.sh`; `tauri.conf.json` keeps `bundle.active: false`.
@@ -284,23 +284,24 @@ The founding decisions are ADR-1 to ADR-13 in `docs/specification.md` section 23
 
 ## 7. Current Work
 
-- Current task: version 0.1.0 is prepared and committed; it waits for the owner's signature and publication (section 10, first item). The queue in `HANDOFF.md` (items 1 to 27) is done, except item 8's owner steps.
+- Current task: version 0.1.0 is prepared and committed; it waits for the owner's signature and publication (section 10, first item). On 30 November 2026 its installer's choices over another version were reworded (section 8) and the installer rebuilt. The queue in `HANDOFF.md` (items 1 to 27) is done, except item 8's owner steps.
 - Files being modified: none. The files to publish are in `target/release/bundle/nsis/` on the owner's PC: `Catchword_0.1.0_x64-setup.exe` and `SHA256SUMS.txt`; `scripts/sign-update.sh` adds the `.sig` and `latest.json`.
 - Expected next step: whatever the owner chooses from section 10; the items marked `[DECISION NEEDED]` and `[BLOCKED]` need them. Without input, the best next steps are those under "High" in section 10 that need no decision.
 
 ## 8. Known Issues / Bugs
 
-**The installer run by hand over another version removes the index by default**
-- Status: `[DECISION NEEDED]`, found 29 November 2026 while preparing 0.1.0. It affects nobody yet: no version has been published, and the updater is not affected.
-- Symptoms: run by hand over an installed version, newer or older, Tauri's NSIS installer shows a page with two choices: "Uninstall before installing", already selected, and "Do not uninstall". The first runs the real uninstaller, whose hook (`apps/desktop/src-tauri/nsis/hooks.nsh`) removes the index and the logs, as an uninstall must (PRIV-7). The app then rebuilds the index from the files: minutes for words, hours for meaning in a large library. The settings stay unless the user ticks the box.
+**The installer run by hand over another version removes the index by default: reworded 30 November 2026**
+- Status: `[DONE]` with options 2 and 1 below (the owner chose 2 on 30 November 2026); option 3 stays open if testers still trip over it. Found 29 November 2026 while preparing 0.1.0, before anything was published; the updater was never affected.
+- Symptoms: run by hand over an installed version, newer or older, Tauri's NSIS installer shows a page with two choices, the first already selected. It runs the real uninstaller, whose hook (`apps/desktop/src-tauri/nsis/hooks.nsh`) removes the index and the logs, as an uninstall must (PRIV-7). The app then rebuilds the index from the files: minutes for words, hours for meaning in a large library. The settings stay unless the user ticks the box. Tauri's words were "Uninstall before installing" and "Do not uninstall", under a text recommending the uninstall.
 - Cause: Tauri's installer script (`PageReinstall` and `PageLeaveReinstall` in the template inside `@tauri-apps/cli` 2.12.6) checks the first choice by default, and passes `/UPDATE` to the uninstaller only when the installer itself was started with `/UPDATE`.
 - Not affected: the updater (it starts the installer with `/UPDATE`: no page and no uninstall, `tauri-plugin-updater` 2.14.1, `updater.rs`), and silent installs (`/S` skips the page; the rollback drill used them).
-- Found by reading the script, not seen on screen: the drill was run silently. Seeing the page needs clicks through the installer.
-- Options:
-  1. Leave it, and say in the user guide how to update by hand ("Do not uninstall").
-  2. Change the two choices' words in our copy of the language file (`nsis/English.nsh`), for example "Uninstall first (removes the index, which is then rebuilt)" and "Keep everything (recommended)". Small, but the destructive choice stays selected.
-  3. Our own copy of Tauri's installer template (`bundle.windows.nsis.template`), with "Do not uninstall" selected. Fixes the default, but the copy must follow every Tauri update.
-- Recommended: 2 now, with 1's sentence in the guide; 3 only if testers trip over it. Before 0.1.1, which is the first version anyone could install by hand over another.
+- Options were:
+  1. Say in the user guide how to update by hand.
+  2. Change the words in our copy of the language file (`nsis/English.nsh`). Small, but the destructive choice stays selected.
+  3. Our own copy of Tauri's installer template (`bundle.windows.nsis.template`), with the second choice selected. Fixes the default, but the copy must follow every Tauri update.
+- Fix (`nsis/English.nsh`): the choices are now "Uninstall first, which deletes the index" and "Install over it, keeping the settings and index (recommended)". The text above them no longer recommends uninstalling; it says that installing over keeps the settings and index, and that uninstalling first deletes the index, which can take hours to rebuild (one text for upgrading, one for going back). The uninstaller's own page still comes after the first choice, and its Cancel returns to the choice. The user guide (Installing) says which to choose.
+- Checked: a stand-in installer showing only this page, built with the template's layout and our text, captured on screen: each text takes two of its three lines, and each choice fits on its line with room to spare (Tahoma and Segoe UI, measured too). `tests/installer_text.rs` checks the words and their lengths.
+- Also found: our copy was from Tauri CLI 2.12.1 and was not compared when the CLI became 2.12.6. It lacked two strings: `noPermissionToCloseApp` (the message when the installer cannot close a Catchword running as administrator would have been empty) and `chooseHowToInstall` (the page's subtitle, which fell back to the old misspelled name). Both are copied now, and the test fails when the CLI changes until the file is compared again.
 
 **Meaning search was ready 1.7 s after start (target 1.5 s): resolved 25 November 2026**
 - Status: `[DONE]` on the owner's laptop; measure again on a reference laptop.
@@ -417,9 +418,9 @@ The founding decisions are ADR-1 to ADR-13 in `docs/specification.md` section 23
 ## 10. TODO / Roadmap
 
 **High**
-- **Publish 0.1.0 (the owner).** Everything before signing is done (29 November 2026); the installer in `target/release/bundle/nsis/` is the build installed on the owner's PC. The owner's steps, from the project folder in Git Bash:
+- **Publish 0.1.0 (the owner).** Everything before signing is done (29 November 2026). The installer in `target/release/bundle/nsis/` was rebuilt on 30 November 2026 with the reworded choices (section 8), and `SHA256SUMS.txt` with it; the app inside is the same code as the one installed on the owner's PC. The owner's steps, from the project folder in Git Bash:
   1. `sh scripts/sign-update.sh`: asks for the update key's password, and writes `Catchword_0.1.0_x64-setup.exe.sig` and `latest.json` beside the installer.
-  2. `git tag -a v0.1.0 -m "Catchword 0.1.0"`, then `git push origin v0.1.0`, on the commit that prepared it.
+  2. `git tag -a v0.1.0 -m "Catchword 0.1.0"`, then `git push origin v0.1.0`, on the latest commit of `main`. The installer was built from the commit of 30 November 2026 that reworded its choices; a later commit that changes only `HANDOVER.md` makes no difference to it.
   3. On GitHub, Releases, Draft a new release from the tag `v0.1.0`: the CHANGELOG's 0.1.0 entry as its text; attach the installer, its `.sig`, `latest.json` and `SHA256SUMS.txt`; tick "Set as a pre-release" (the checklist's beta period).
   - The changelog is dated 29 November 2026: change the date if it is published later.
   - Not yet done from the checklist: a clean Windows 11 machine and a Windows 10 check, the firewall check, Narrator and NVDA; the Store submission waits for the registration.
@@ -627,7 +628,7 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
   - The index file cannot be deleted while a connection is open. `delete_all_data` and `rebuild_index` first swap the reader for an in-memory store.
 - On the owner's PC:
   - the installed app (`%LOCALAPPDATA%\Catchword`) and `target\try-app\` share one data folder. `target\try-app\` is an unpacked app laid out as the packages install it, refreshed by hand (copy `Catchword.exe`, `catchword-worker.exe` from `target\release\` after `sh scripts/package-nsis.sh`, and `onnxruntime.dll` from `vendor\onnxruntime\`; copy before `sh scripts/package-msix.sh`, which replaces `target\release\Catchword.exe` with the Store build, without the updater); it holds the same build as the installed app (29 November 2026);
-  - the installed app is version 0.1.0, the GitHub build to be published (29 November 2026: the code of `835aa47`, mapped reads and keyword matches sorted by rank (ADR-26), the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater, and the version number). It was installed by the rollback drill, last over 0.0.1 with `/S`, which kept the data. Until a release that is not a pre-release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
+  - the installed app is version 0.1.0, the GitHub build to be published (29 November 2026: the code of `835aa47`, mapped reads and keyword matches sorted by rank (ADR-26), the parallel model load and copies of the model, on SQLite 3.54.1, ONNX Runtime 1.31.1, with the updater, and the version number). It was installed by the rollback drill, last over 0.0.1 with `/S`, which kept the data. The installer rebuilt on 30 November 2026 holds the same code (its `Catchword.exe` differs only in 27 bytes of build timestamp and debug-file ID); only its pages' text changed, so it was not installed again. Until a release that is not a pre-release is published, its "Check now" can only fail: there is no `latest.json` to find yet;
   - indexing is no longer paused: on 25 November 2026 the app indexed at start (one folder, about 125 files).
 - **Dependabot pull requests** (every Monday): check out each branch, run the local checks, and fix what breaks on that branch, with a test for any changed behaviour. Merge (squash) only when CI is green on all three systems, then run the checks on `main`, since pull requests that each pass alone can still clash. The first round (9 October 2026) needed: sha2 0.11 no longer hashes from a reader, so `hash_file` in `crates/engine/src/lib.rs` reads 64 KB pieces and the model check in `crates/embed` uses it; chardetng 1.0 asks whether ISO-2022-JP may be guessed and names the UTF-8 choice that was a boolean, so `encoding.rs` passes `Iso2022JpDetection::Allow` and `Utf8Detection::Deny` to keep the same detection; rusqlite 0.40 changed one C pointer type in the extension hook in `crates/store/src/lib.rs`. The deletion measurement looked twice as slow afterwards, but `main` measured the same back to back: machine load, not SQLite. If every pull request fails the same check, look at `main`'s weekly run first: an advisory published against a library already in use fails `main` too, and blocks every pull request until it is fixed on `main` (this happened from 19 October to 25 November 2026, section 8). Then have Dependabot rebase its pull requests (a `@dependabot rebase` comment).
 - `HANDOFF.md` is the older queue document. Keep its history, but put new status here.
@@ -759,6 +760,16 @@ There are no migrations to run by hand: the index upgrades itself on opening (se
 - Also: the release checklist's checksum line now names the files as they are downloaded; its rollback section says what the updater does when the previous release is marked as the latest again.
 - Current state: committed and pushed; all local checks pass. The installed app is 0.1.0.
 - Next step: the owner signs and publishes 0.1.0 (section 10, first item), and decides on the installer's choice (section 8).
+
+**2026-11-30**
+- Task: the owner chose option 2 for the installer's choices over another version (section 8): reword them.
+- Changes:
+  - `nsis/English.nsh`: the choices are now "Uninstall first, which deletes the index" and "Install over it, keeping the settings and index (recommended)", and the texts above them say what each keeps instead of recommending the uninstall. The file is copied again from Tauri CLI 2.12.6, which adds two strings our 2.12.1 copy lacked (section 8).
+  - `tests/installer_text.rs` (4 tests): the file names the CLI version in `package-lock.json`, defines every string of Tauri's, says what each choice keeps, and fits the page. All four fail on the old file.
+  - The user guide says which choice to make when installing by hand; `docs/packaging.md` and the release checklist use the new names. The tech stack's Tauri versions were out of date and are current again.
+- Checked: a stand-in installer page with the template's layout and the new text, captured on screen; the text fits in two lines, each choice on one. The 0.1.0 installer rebuilt with it (the language file in the build is ours; no makensis warnings), and `SHA256SUMS.txt` written again.
+- Current state: committed and pushed; all local checks pass.
+- Next step: the owner signs and publishes 0.1.0 (section 10, first item).
 
 ---
 

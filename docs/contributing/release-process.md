@@ -1,6 +1,6 @@
 # Releasing Catchword
 
-The checklist for one release, as things stand on 29 November 2026. Section 18 of the [specification](../specification.md) describes the full pipeline to come. Steps marked **not built yet** wait for it, and are done by hand or skipped meanwhile.
+The checklist for one release, as things stand on 30 November 2026. Section 18 of the [specification](../specification.md) describes the full pipeline to come. Steps marked **not built yet** wait for it, and are done by hand or skipped meanwhile.
 
 ## Version numbers
 
@@ -61,7 +61,7 @@ To set the app's version:
 On a clean Windows 11 machine, and a quick check on Windows 10. The steps are in [docs/packaging.md](../packaging.md).
 
 - [ ] Install the GitHub installer. Then the first start, add a folder, search, and open a result.
-- [ ] Upgrade from the previous release: the folders, the settings and the index are kept. Run the installer by hand and choose **Do not uninstall**: its first choice, already selected, uninstalls first, which removes the index (the app then rebuilds it from the files). The updater never asks this, and keeps everything.
+- [ ] Upgrade from the previous release: the folders, the settings and the index are kept. Run the installer by hand and choose **Install over it, keeping the settings and index (recommended)**: its first choice, already selected, uninstalls first, which removes the index (the app then rebuilds it from the files). The updater never asks this, and keeps everything.
 - [ ] Uninstall: the index and the logs are gone. The settings are kept, unless the box was ticked.
 - [ ] Install the Store package locally. A PDF is read, which proves its worker runs (REL-1).
 - [ ] The firewall check in [What leaves your computer](../user/network.md): with Catchword blocked, everything still works.
@@ -99,7 +99,7 @@ On a clean Windows 11 machine, and a quick check on Windows 10. The steps are in
    - An older app refuses an index made by a newer one, and offers to rebuild it (REL-5).
    - The settings keep their previous copy.
    - The index can always be rebuilt from the files.
-4. **The manual way back:** the last three installers stay downloadable. An older installer runs over a newer version: it warns, and offers to uninstall first. Choosing **Do not uninstall** keeps the settings and the index.
+4. **The manual way back:** the last three installers stay downloadable. An older installer runs over a newer version: it offers to uninstall first, already selected. Choosing **Install over it, keeping the settings and index** keeps them.
 
 ## The rollback drill (REL-5)
 

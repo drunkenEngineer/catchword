@@ -1,6 +1,6 @@
 # Catchword user guide
 
-*Draft, for version 0.1.0. It describes the app as it is on 29 November 2026.*
+*Draft, for version 0.1.0. It describes the app as it is on 30 November 2026.*
 
 Catchword finds passages in your own documents. You can describe what you are looking for in your own words, or type an exact word, name or number. It shows you the file and the place in it. Everything happens on your computer: see [What leaves your computer](network.md).
 
@@ -22,6 +22,8 @@ Catchword runs on Windows 11. Windows 10 should work, but is not tested yet. It 
 
 - **From GitHub:** run `Catchword_<version>_x64-setup.exe`. The download is not signed yet, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
 - **From the Microsoft Store:** not available yet.
+
+To install a newer version by hand, over the one you have, run its installer and choose **Install over it, keeping the settings and index (recommended)**. The other choice, **Uninstall first**, deletes the index: Catchword then reads all your files again, which can take hours. Updating from inside the app (see [Updates](#updates)) always keeps everything.
 
 ## The first start
 
